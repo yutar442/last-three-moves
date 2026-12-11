@@ -1,0 +1,22 @@
+{
+  "name": "last-three-moves",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "esbuild scripts/verify.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/verify.mjs && node .cache/verify.mjs",
+    "generate": "esbuild scripts/generate.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/generate.mjs && node .cache/generate.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

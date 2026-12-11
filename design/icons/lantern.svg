@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="t">
+  <title id="t">등불</title>
+  <path d="M24 3 V8" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="16" y="8" width="16" height="5" rx="2" fill="#F0E442" stroke="#1A1A1A" stroke-width="2.5"/>
+  <path d="M14 13 H34 L36 34 C36 38 33 40 30 40 H18 C15 40 12 38 12 34 Z" fill="#F0E442" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M24 18 C28 23 29.5 26 29.5 29 C29.5 32.5 27 35 24 35 C21 35 18.5 32.5 18.5 29 C18.5 26 20 23 24 18 Z" fill="#E69F00" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M24 25 C25.8 27.5 26.3 29 26.3 30.2 C26.3 31.6 25.3 32.6 24 32.6 C22.7 32.6 21.7 31.6 21.7 30.2 C21.7 29 22.2 27.5 24 25 Z" fill="#FFFFFF"/>
+  <rect x="18" y="40" width="12" height="4" rx="1.5" fill="#1A1A1A"/>
+</svg>

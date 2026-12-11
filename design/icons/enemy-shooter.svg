@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="t">
+  <title id="t">적 사격</title>
+  <rect x="6" y="6" width="36" height="36" rx="7" fill="#D55E00" stroke="#1A1A1A" stroke-width="2.5"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round">
+    <circle cx="24" cy="24" r="8"/>
+    <path d="M24 11 V17"/><path d="M24 31 V37"/><path d="M11 24 H17"/><path d="M31 24 H37"/>
+  </g>
+  <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+</svg>

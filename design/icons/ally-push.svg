@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="t">
+  <title id="t">아군 밀치기</title>
+  <circle cx="24" cy="24" r="20" fill="#0072B2" stroke="#56B4E9" stroke-width="3"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 24 H29"/>
+    <path d="M23 17 L30 24 L23 31"/>
+    <path d="M35 14 V34"/>
+  </g>
+</svg>

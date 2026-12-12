@@ -57,6 +57,7 @@ scripts/e2e-web.ts        브라우저 끝까지 풀기 검사(npm run e2e)
 tests/rules.test.ts       규칙 단위 테스트
 tests/solver.test.ts      검증기 테스트
 tests/web.test.ts         화면 컨트롤러 테스트
+art/                      게임 그림(화풍 A, 256px PNG). 목록과 만든 방법은 art/README.md
 ```
 
 ### 화면 조작 (web/)

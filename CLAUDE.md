@@ -44,6 +44,7 @@ scripts/verify.ts         검증기 실행
 scripts/generate.ts       퍼즐 생성기
 tests/rules.test.ts       규칙 단위 테스트
 tests/solver.test.ts      검증기 테스트
+art/                      게임 그림(화풍 A, 256px PNG). 목록과 만든 방법은 art/README.md
 ```
 
 ### 엔진 API 요약 (화면이 쓸 것)

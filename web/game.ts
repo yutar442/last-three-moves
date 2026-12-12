@@ -39,6 +39,11 @@ export interface Preview {
   action: Action;
   /** 이 행동을 확정했을 때의 상태(아직 확정 전). */
   state: State;
+  /**
+   * 대상 유닛이 행동 뒤 서게 될 칸(밀린 칸, 맞바꾼 자리). 대상이 움직이지 않으면 cell 과 같다.
+   * 화면은 「확정」 표시를 여기에 그리고, cell 과 이 칸 어느 쪽을 눌러도 확정된다.
+   */
+  landing: Cell;
 }
 
 /** 공유 격자용 턴 기록. */
@@ -138,10 +143,13 @@ export class Game {
 
     // 행동 단계: 대상을 한 번 누르면 미리 보기, 같은 대상을 한 번 더 누르면 확정.
     if (s.pending >= 0) {
+      const pv = this.preview;
+      if (pv && (pv.cell === c || pv.landing === c)) return this.commit(pv.action);
       const action = this.actionTargets().get(c);
       if (action) {
-        if (this.preview && this.preview.cell === c) return this.commit(action);
-        this.preview = { cell: c, action, state: applyAction(p, s, s.pending, action) };
+        const state = applyAction(p, s, s.pending, action);
+        const landing = occ >= 0 && state.pos[occ] >= 0 ? state.pos[occ] : c;
+        this.preview = { cell: c, action, state, landing };
         return { kind: 'preview' };
       }
       if (this.preview) {

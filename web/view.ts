@@ -20,6 +20,7 @@ import {
   type State,
 } from '../src/engine';
 import { Game, shareText, type TapResult } from './game';
+import { artUrl, pic } from './art';
 import { ICON } from './icons';
 
 const ENEMY = '#D55E00';
@@ -75,9 +76,26 @@ function arrowSvg(x1: number, y1: number, x2: number, y2: number, dir: Dir, dash
   const px = -dy * 13;
   const py = dx * 13;
   const dash = dashed ? ' stroke-dasharray="10 8"' : '';
+  const head = artUrl('arrow');
+  // PNG 화살표(오른쪽 기본형, 끝이 그림 너비의 84% 지점)를 방향대로 돌려 끝에 붙인다.
+  const W = 64;
+  const len = Math.abs(x2 - x1) + Math.abs(y2 - y1);
+  const sx = head ? x2 - dx * Math.min(30, len) : bx;
+  const sy = head ? y2 - dy * Math.min(30, len) : by;
+  const shaft =
+    len > 30 || !head
+      ? `<path d="M${x1} ${y1} L${sx} ${sy}" stroke="#fff" stroke-width="${dashed ? 9 : 13}" stroke-linecap="round"${dash}/>` +
+        `<path d="M${x1} ${y1} L${sx} ${sy}" stroke="${ENEMY}" stroke-width="${dashed ? 5 : 8}" stroke-linecap="round"${dash}/>`
+      : '';
+  if (head) {
+    const rot = { E: 0, S: 90, W: 180, N: -90 }[dir];
+    return (
+      shaft +
+      `<image href="${head}" x="${x2 - W * 0.84}" y="${y2 - W / 2}" width="${W}" height="${W}" transform="rotate(${rot} ${x2} ${y2})"/>`
+    );
+  }
   return (
-    `<path d="M${x1} ${y1} L${bx} ${by}" stroke="#fff" stroke-width="${dashed ? 9 : 13}" stroke-linecap="round"${dash}/>` +
-    `<path d="M${x1} ${y1} L${bx} ${by}" stroke="${ENEMY}" stroke-width="${dashed ? 5 : 8}" stroke-linecap="round"${dash}/>` +
+    shaft +
     `<path d="M${x2} ${y2} L${bx + px} ${by + py} L${bx - px} ${by - py} Z" fill="${ENEMY}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`
   );
 }
@@ -136,16 +154,23 @@ function telegraph(p: Puzzle, s: State, list: Intent[]): { under: string; over: 
       const kind = sp >= 0 ? p.slots[sp].kind : 'charger';
       under +=
         `<ellipse class="spawn-hole" cx="${cx(at)}" cy="${cy(at) + 8}" rx="40" ry="26"/>` +
-        ICON[kind].replace('<svg ', `<svg x="${cx(at) - 22}" y="${cy(at) - 22}" width="44" height="44" opacity="0.45" `);
+        (artUrl(kind)
+          ? `<image href="${artUrl(kind)}" x="${cx(at) - 28}" y="${cy(at) - 28}" width="56" height="56" opacity="0.45"/>`
+          : ICON[kind].replace('<svg ', `<svg x="${cx(at) - 22}" y="${cy(at) - 22}" width="44" height="44" opacity="0.45" `));
       over += `<path class="spawn-link" d="M${cx(from)} ${cy(from)} L${cx(at)} ${cy(at)}"/>`;
     }
   }
   let hatchSvg = '';
-  for (const c of hatch) hatchSvg += `<rect x="${xOf(c) * 100}" y="${yOf(c) * 100}" width="100" height="100" fill="url(#hatch)"/>`;
+  const warn = artUrl('warning');
+  const tile = (c: Cell): string =>
+    warn
+      ? `<image href="${warn}" x="${xOf(c) * 100}" y="${yOf(c) * 100}" width="100" height="100" opacity="0.9"/>`
+      : `<rect x="${xOf(c) * 100}" y="${yOf(c) * 100}" width="100" height="100" fill="url(#hatch)"/>`;
+  for (const c of hatch) hatchSvg += tile(c);
   for (const c of targets) {
     under += cellRect(c, 'target');
     if (g[c] === -3) over += `<circle class="lantern-ring" cx="${cx(c)}" cy="${cy(c)}" r="44"/>`;
-    if (!hatch.has(c)) hatchSvg += `<rect x="${xOf(c) * 100}" y="${yOf(c) * 100}" width="100" height="100" fill="url(#hatch)"/>`;
+    if (!hatch.has(c)) hatchSvg += tile(c);
   }
   return { under: hatchSvg + under, over, targets };
 }
@@ -238,12 +263,19 @@ export class PlayView {
     const units = h('div', { class: 'units' });
     const marks = h('div', { class: 'marks' });
     const fx = h('div', { class: 'fx' });
-    const shield = h('div', { class: 'shield-mark hidden' }, ICON.shield);
+    const shield = h('div', { class: 'shield-mark hidden' }, pic('shield'));
     board.append(cells, under, units, shield, overSvg, marks, fx);
     wrap.append(board);
 
     this.lanternEls = this.g.p.lanterns.map((c) => {
-      const el = h('div', { class: 'piece lantern' }, ICON.lantern + '<span class="crack"></span>');
+      const el = h(
+        'div',
+        { class: 'piece lantern' },
+        `<span class="lit">${pic('lantern')}</span>` +
+          (artUrl('lanternOut')
+            ? `<span class="unlit">${pic('lanternOut')}</span>`
+            : `<span class="unlit fallback">${pic('lantern')}<span class="crack"></span></span>`),
+      );
       el.style.transform = `translate(${xOf(c) * 100}%, ${yOf(c) * 100}%)`;
       units.append(el);
       return el;
@@ -367,7 +399,7 @@ export class PlayView {
       if (!u) {
         u = h('div', { class: `piece unit ${d.side} k-${d.kind}`, 'data-slot': String(slot) });
         u.innerHTML =
-          ICON[d.kind] +
+          pic(d.kind) +
           (d.side === 'enemy' ? `<span class="badge">${orderNo(p, slot)}</span>` : '') +
           '<span class="pips"></span><span class="check">✓</span>';
         u.classList.add('gone', 'notrans');
@@ -417,8 +449,19 @@ export class PlayView {
       const own = g.selected >= 0 ? g.s.pos[g.selected] : -1;
       for (const c of g.moveTargets())
         el.marks.append(this.mark(c, c === own ? 'stay' : 'dot', c === own ? '제자리' : ''));
-      for (const c of g.actionTargets().keys())
-        el.marks.append(this.mark(c, g.preview?.cell === c ? 'target chosen' : 'target', g.preview?.cell === c ? '확정' : ''));
+      // 맞바꾸기처럼 대상이 많으면 흐린 표시로. 미리 보기 중에는 고르지 않은 대상을 더 흐리게.
+      const pv = g.preview;
+      const targets = g.actionTargets();
+      const soft = g.s.pending >= 0 && (g.p.slots[g.s.pending].kind === 'swapper' || targets.size > 4);
+      for (const c of targets.keys()) {
+        if (pv && (c === pv.cell || c === pv.landing)) continue;
+        el.marks.append(this.mark(c, `target${soft ? ' soft' : ''}${pv ? ' dim' : ''}`, ''));
+      }
+      if (pv) {
+        // 「확정」은 대상 유닛이 행동 뒤 서게 될 칸(맞바꾼 자리·밀린 칸)에, 원래 칸은 옅은 테두리로.
+        if (pv.landing !== pv.cell) el.marks.append(this.mark(pv.cell, 'target origin', ''));
+        el.marks.append(this.mark(pv.landing, 'target chosen', '확정'));
+      }
     }
 
     this.renderStatus(s);
@@ -457,7 +500,7 @@ export class PlayView {
     const turnText = g.over ? '끝' : `${turn + 1}/${TURNS}턴`;
     this.el.status.innerHTML =
       `<span class="turns" aria-label="${turnText}">${dots}<b>${turnText}</b></span>` +
-      `<span class="lan">${ICON.lantern}<b>${lit}/${p.lanterns.length}</b></span>` +
+      `<span class="lan">${pic('lantern')}<b>${lit}/${p.lanterns.length}</b></span>` +
       `<span class="goals"><i class="on">★등불</i><i class="${allyOk ? 'on' : ''}">★무피해</i>` +
       `<i class="${enemiesLeft === 0 ? 'on' : ''}">★전멸${enemiesLeft ? `<small>${enemiesLeft}</small>` : ''}</i></span>`;
   }
@@ -502,7 +545,7 @@ export class PlayView {
           class: `card ${slot === g.selected ? 'selected' : ''} ${st === '끝' || st === '쓰러짐' ? 'used' : ''}`,
           'data-ally': String(slot),
         },
-        `${ICON[d.kind]}<span class="cname">${kindName(d.kind)}</span>` +
+        `${pic(d.kind)}<span class="cname">${kindName(d.kind)}</span>` +
           `<span class="cmeta"><span class="pip">${'●'.repeat(hp)}${'○'.repeat(d.maxHp - hp)}</span> ${st}</span>`,
       );
       b.onclick = () => this.selectAlly(slot);
@@ -525,7 +568,7 @@ export class PlayView {
       else if (phase === 'act') {
         const slot = g.s.pending;
         if (g.preview)
-          t = `미리 보기: ${describeAction(p, g.s, slot, g.preview.action)}. 같은 칸을 한 번 더 누르면 확정.`;
+          t = `미리 보기: ${describeAction(p, g.s, slot, g.preview.action)}. 「확정」 칸을 누르면 확정.`;
         else {
           const how: Record<string, string> = {
             pusher: '옆 유닛을 누르면 반대쪽으로 밉니다',
@@ -603,7 +646,7 @@ export class PlayView {
             break;
           case 'blocked':
             vs.shield = -1;
-            this.fxAt(e.at, 'blocked', ICON.shield, 400);
+            this.fxAt(e.at, 'blocked', pic('shield'), 400);
             wait = 300;
             break;
           case 'damage':

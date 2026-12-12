@@ -89,6 +89,20 @@ describe('조작 규칙', () => {
     expect(g.undo()).toBe(false);
   });
 
+  it('맞바꾸기 미리 보기: 확정 표시는 대상이 옮겨 갈 칸(아군의 원래 칸)이고, 그 칸을 눌러도 확정', () => {
+    const g = new Game(p);
+    g.select(1);
+    const own = g.s.pos[1];
+    g.tapCell(own);
+    const [cell, action] = [...g.actionTargets()].find(([, a]) => a.type === 'swap')!;
+    g.tapCell(cell);
+    expect(g.preview!.cell).toBe(cell);
+    expect(g.preview!.landing).toBe(own);
+    expect(g.tapCell(own).kind).toBe('act');
+    expect(g.s.pos[1]).toBe(cell);
+    expect(action).toEqual({ type: 'swap', target: cell });
+  });
+
   it('행동 안 하고 이동만 한 아군이 있어도 턴을 끝낼 수 있음', () => {
     const g = new Game(p);
     g.select(2);

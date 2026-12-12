@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify": "esbuild scripts/verify.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/verify.mjs && node .cache/verify.mjs",
-    "generate": "esbuild scripts/generate.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/generate.mjs && node .cache/generate.mjs"
+    "generate": "esbuild scripts/generate.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/generate.mjs && node .cache/generate.mjs",
+    "e2e": "vite build --logLevel warn && esbuild scripts/e2e-web.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/e2e-web.mjs && node .cache/e2e-web.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
